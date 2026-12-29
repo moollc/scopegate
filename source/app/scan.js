@@ -30,7 +30,7 @@ const KIT_CUE_PATHS = [
   'DEVELOPER_WORKSPACE_RULES.md',
 ];
 
-/** Multi-agent host tool dirs often present on heavy workspaces */
+/** Host tool dirs often present on heavy workspaces */
 const HOST_TOOL_DIRS = [
   '.cursor',
   '.claude',
@@ -61,7 +61,7 @@ export function pinSlice(text, maxLines = 80) {
  * - stub: thin pointer
  * - index: cold-start / START HERE that routes to AGENTS first (may still be long)
  * - fork: independent rule novel
- * - invert_hint: used when scoring AGENTS that points at CLAUDE
+ * - invert_hint: used when scoring a host file that points at another rulebook
  */
 export function classifyHostFile(text) {
   if (text == null || text === '(directory present)') return 'unknown';
@@ -75,7 +75,7 @@ export function classifyHostFile(text) {
     /\bread\s+(in order|first)\b/i.test(head) ||
     /0\.\s*\*\*`?AGENTS\.md/i.test(head);
 
-  // Index / cold-start manuals (onboardin CLAUDE style) before thin-stub shortcuts
+  // Index / cold-start manuals before thin-stub shortcuts
   if (hasAgentsRef && startHere) return 'index';
   if (/@AGENTS\.md\b/i.test(head) && tok < 800) return 'stub';
   if (
@@ -110,7 +110,7 @@ export function hasResumePin(text) {
   );
 }
 
-/** AGENTS that defers truth to CLAUDE/GEMINI (inverted always-on) */
+/** Host file that defers truth to another rulebook (inverted always-on) */
 export function agentsLooksInverted(agentsText) {
   if (!agentsText) return false;
   const head = agentsText.slice(0, 2000);
@@ -611,7 +611,7 @@ export function demoFixtures() {
         'package.json': '{}',
       },
     },
-    /** Mirrors onboardin-ish: START HERE CLAUDE + fat comms + pin */
+    /** Mirrors a layered start: START HERE plus fat comms and a pin */
     layered: {
       rootName: 'demo-layered-workspace',
       topLevel: ['AGENTS.md', 'work', 'onboardin'],
